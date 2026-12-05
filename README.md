@@ -50,4 +50,5 @@ reads the snapshot JSON from stdin and prints `{"ranked": [...]}` to stdout.
 - The strongest single filter is the fade test: a real grower's peak is
   usually its last day, while a spike's peak sits days earlier and decays.
 - New launches have too few nonzero days for a slope to mean anything, so
-  they are ranked on level and quality alone.
+  they are ranked mostly on level and quality, with the slope contribution
+  capped at 0.15.
