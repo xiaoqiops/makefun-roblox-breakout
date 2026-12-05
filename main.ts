@@ -9,6 +9,12 @@
 // daily series. A week-kind detector built from established games
 // (visits >= 25,000) decides how many picks to emit, and empties the list
 // outright in a no-breakout week.
+//
+// v2: the slope of a launch (a game with very few nonzero daily values)
+// is a 3-point regression and mostly noise, so it is capped at 0.15 when
+// the game has <= 4 nonzero daily values. Launches can still rank high
+// on level + quality, but a max-slope launch can no longer outrank a
+// steady grower on slope alone.
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -30,6 +36,8 @@ interface Scored {
 const ELIGIBLE_VISITS = 25000;
 const ESTABLISHED_VISITS = 25000;
 const MAX_SLOPE = 0.3;
+const LAUNCH_SLOPE_CAP = 0.15;
+const LAUNCH_NONZERO_MAX = 4;
 const EXCLUDED = -99;
 
 function median(values: number[]): number {
@@ -95,7 +103,12 @@ function scoreGame(g: Game): number {
   if (fade < 0.5) return EXCLUDED;
 
   const slope = nonzeroLogSlope(daily);
-  const s = Math.min(Math.max(slope, 0), MAX_SLOPE);
+  let s = Math.min(Math.max(slope, 0), MAX_SLOPE);
+  // Launches: a slope from <= 4 nonzero days is a 3-point regression and mostly
+  // noise (a 0 -> nonzero jump, not sustained growth). Cap it so a max-slope
+  // launch cannot outrank a steady grower on slope alone.
+  const nonzeroCount = daily.filter((v) => v > 0).length;
+  if (nonzeroCount <= LAUNCH_NONZERO_MAX) s = Math.min(s, LAUNCH_SLOPE_CAP);
   const fav = g.favorites / Math.max(g.visits, 1);
   const sess = g.avg_session_min;
 
