@@ -126,6 +126,8 @@ function scoreGame(g: Game): number {
 // Week-kind detector over established games: median of each game's
 // second-week / first-week daily-visits ratio. The median (not the
 // aggregate total) is what separates none / quiet / normal / viral weeks.
+// Per spec §b, an established game whose first-week sum is 0 gets R = 1
+// (flat, not a huge ratio from dividing by the 1 floor).
 function detectKind(games: Game[]): string {
   const ratios: number[] = [];
   for (const g of games) {
@@ -133,7 +135,7 @@ function detectKind(games: Game[]): string {
     const daily = g.daily_visits;
     const first = daily.slice(0, 7).reduce((a, b) => a + b, 0);
     const second = daily.slice(-7).reduce((a, b) => a + b, 0);
-    ratios.push(second / Math.max(first, 1));
+    ratios.push(first === 0 ? 1 : second / first);
   }
   const m = median(ratios);
   if (m < 0.89) return "none";
