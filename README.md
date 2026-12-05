@@ -20,6 +20,11 @@ Bounty: <https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-n
 - Hard-excludes games that never break out in practice: age 90 days or more,
   a max-to-recent-mean spike ratio of 2.5 or more, or a last-day-to-peak
   fade ratio below 0.5.
+- Launch-slope cap (v2): a slope computed from 4 or fewer nonzero daily
+  values is a 3-point regression and mostly noise (a 0 → nonzero jump, not
+  sustained growth), so it is capped at 0.15 — a max-slope launch can no
+  longer outrank a steady grower on slope alone, but launches can still
+  rank high on level and quality.
 - Detects the week kind from established games (25,000+ visits) via the
   median second-week / first-week daily-visits ratio, then emits a
   kind-sized shortlist: 0 picks in a no-breakout week, 3 in a quiet week,
